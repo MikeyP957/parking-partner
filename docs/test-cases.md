@@ -1,0 +1,71 @@
+# Step 1–2 test cases
+
+Checklist for tests to write. Tests go in `src/test/kotlin`, written in Kotlin with JUnit 5 + AssertJ, plus mockito-kotlin where a mock is needed. Domain tests are plain unit tests (no `@SpringBootTest`).
+
+## Fit rules (`Spot.canFit`)
+- [x] Motorcycle fits SMALL, MEDIUM, LARGE
+- [x] Car fits MEDIUM and LARGE, not SMALL
+- [x] Truck fits LARGE only
+- [x] ~~An occupied spot fits nothing~~ Decided: `canFit` is size-only; availability is checked separately in `park`
+- [x] Parameterized test over every `VehicleType` × `SpotSize` pair → `SpotTest.canFit follows the size rules`
+
+## Spot state
+- [x] New spot is available
+- [x] After `park`, spot is not available
+- [x] After `release`, spot is available again
+- [x] Parking into an occupied spot throws (`IllegalStateException`)
+- [x] Parking a vehicle that doesn't fit throws (`IllegalArgumentException`)
+- [x] Releasing an empty spot throws (`IllegalStateException`) → `SpotTest.releasing an empty spot throws`
+- [x] Occupied *and* doesn't fit: which exception wins? → occupied (`IllegalStateException`) is checked first → `SpotTest.parking a vehicle that does not fit in an occupied spot throws occupied`
+
+## License plate (`LicensePlate`)
+- [x] Same jurisdiction and number are equal
+- [x] Plates that differ only in formatting are equal
+- [x] Same number in different jurisdictions is not equal
+- [x] Jurisdiction is normalized (case, spaces, underscores, repeated dashes) → `jurisdiction is normalized`
+- [x] Malformed jurisdiction throws (`WA`, `USA-WA`, `GB-ENG`, `U1-WA`, `US-`, empty) → `invalid jurisdiction throws`
+- [x] Null jurisdiction / null number throw `NullPointerException`
+- [x] Blank number (e.g. `---`) throws `IllegalArgumentException`
+- [x] Number normalization checked directly on `number()`: `ABC-123`, `abc 123` → `ABC123` → `number is normalized`
+- [x] Vanity (`MIKEY`) and all-digit (`123456`) numbers are accepted → `number is normalized`
+
+## `findSpot`: smallest spot that fits
+- [ ] Motorcycle gets SMALL when SMALL, MEDIUM, LARGE are all free
+- [ ] Car gets MEDIUM when MEDIUM and LARGE are free
+- [ ] Car gets LARGE when no MEDIUM is free
+- [ ] Motorcycle falls back to MEDIUM, then LARGE, when smaller sizes are full
+- [ ] Truck gets empty result when only SMALL/MEDIUM are free
+- [ ] Empty result when the lot is full
+- [ ] Empty result for a lot with no levels / a level with no spots
+- [ ] Smallest fit across levels: SMALL on level 2 beats MEDIUM on level 1 (or decide level-first and test that)
+- [ ] Tie-break between equal-size spots is deterministic (e.g. lowest level, then lowest id)
+- [ ] `findSpot` does not change any spot's state
+
+## Park and release (`ParkingLot`)
+- [ ] `park` puts the vehicle in the spot `findSpot` would pick
+- [ ] `park` when full throws (or returns empty; decide)
+- [ ] Parking the same vehicle twice throws
+- [ ] Park, release, park again reuses the freed spot
+- [ ] Releasing a spot not in this lot throws
+- [ ] Filling the last spot, then releasing it, makes it findable again
+
+## Parking session (step 2)
+- [ ] New session has entry time, null exit time, null fee
+- [ ] `close` sets exit time and fee from the strategy
+- [ ] `close` twice throws
+- [ ] Exit time before entry time throws
+- [ ] `close` calls the `PricingStrategy` once with the right type and times (Mockito `verify`)
+
+## Pricing edge cases (step 2)
+- [ ] Zero duration (entry == exit): free or minimum charge (decide)
+- [ ] Exactly 1 hour charges 1 hour; 1h 1m rounds up to 2 hours (or decide rounding)
+- [ ] Under 1 minute / grace period
+- [ ] Rate differs by vehicle type (truck > car > motorcycle), if you go that way
+- [ ] Flat rate is the same for 5 minutes and 5 hours
+- [ ] Daily cap: long stays never exceed the max
+- [ ] Multi-day stay
+- [ ] Weekend: entry Friday 23:00, exit Saturday 02:00 (crosses into weekend)
+- [ ] Weekend: entry Sunday 23:00, exit Monday 01:00 (crosses out of weekend)
+- [ ] Time zone: weekend is judged in the lot's zone, not UTC (inject a `Clock` / `ZoneId`)
+- [ ] Daylight saving change night (23h or 25h day)
+- [ ] Fee uses `BigDecimal` with fixed scale; compare with `isEqualByComparingTo`, not `equals`
