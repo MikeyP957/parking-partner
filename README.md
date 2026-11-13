@@ -32,7 +32,7 @@ Test reports: `build/reports/tests/test/index.html`.
 In IntelliJ: open the project folder (it imports from `build.gradle.kts`), then click the green gutter arrow next to a test class or method. If tests don't run, set **Settings → Build Tools → Gradle → Run tests using** to *Gradle* or *IntelliJ IDEA*.
 
 ## Roadmap
-- [ ] **1. Core domain**, test-first in plain Java: `findSpot` chooses the smallest spot that fits; park and release
+- [ ] **1. Core domain**, test-first in plain Java: `findSpot` picks a spot by [ADR 0002](docs/adr/0002-spot-selection.md) (lowest level first, LARGE as a last resort); park and release
 - [ ] **2. Parking session** record + swappable pricing rules (hourly, flat, weekend) via the Strategy pattern
 - [ ] **3. REST API**: `POST /sessions` (enter), `POST /sessions/{id}/exit` (exit + fee), `GET /lots/{id}/availability`
 - [ ] **4. Postgres via Docker**; two cars grabbing the last spot at once (transactions, optimistic locking)
