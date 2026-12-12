@@ -30,13 +30,18 @@ Checklist for tests to write. Tests go in `src/test/kotlin`, written in Kotlin w
 - [x] Vanity (`MIKEY`) and all-digit (`123456`) numbers are accepted → `number is normalized`
 
 ## `findSpot`: selection rule (see `decisions.md`, ADR 0002)
-One level:
-- [ ] Motorcycle gets SMALL when SMALL, MEDIUM, LARGE are all free
-- [ ] Car gets MEDIUM when MEDIUM and LARGE are free
-- [ ] Truck gets LARGE when all sizes are free
-- [ ] Motorcycle gets MEDIUM when no SMALL is free (single level)
-- [ ] Two free SMALL spots: the lowest id wins
-- [ ] Lowest id with two-digit ids: `L1-S2` beats `L1-S10`
+One level (`LevelTest`):
+- [x] Motorcycle gets SMALL when SMALL, MEDIUM, LARGE are all free
+- [x] Car gets MEDIUM when MEDIUM and LARGE are free (LARGE listed first, so it proves size wins over list order)
+- [x] Car gets LARGE when its MEDIUM is taken
+- [x] Truck gets LARGE when all sizes are free
+- [x] Motorcycle gets MEDIUM when no SMALL is free (single level)
+- [x] Car gets empty result on a level with only SMALL spots
+- [x] Truck gets empty result on a level with only SMALL/MEDIUM spots
+- [x] Two free SMALL spots: the lowest id wins (spots listed out of id order, so list order can't fake it)
+- [x] `allowedSizes` is respected: with only `{SMALL, MEDIUM}` allowed, a free LARGE spot is never returned
+- [ ] Lowest id with two-digit ids: `L1-S2` beats `L1-S10` (expect red: ids compare as strings)
+- [ ] Empty result when every spot on the level is occupied
 - [ ] Empty result for a level with no spots
 - [ ] `findSpot` does not change any spot's state
 
