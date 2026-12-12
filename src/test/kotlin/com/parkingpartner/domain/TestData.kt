@@ -9,3 +9,6 @@ fun car(plate: LicensePlate = plate()) = vehicle(VehicleType.CAR, plate)
 fun truck(plate: LicensePlate = plate()) = vehicle(VehicleType.TRUCK, plate)
 
 fun spot(size: SpotSize = SpotSize.MEDIUM, id: String = "L1-S1") = Spot(id, size)
+
+fun level(floor: Int, vararg sizes: SpotSize) =
+    Level(floor, sizes.mapIndexed { i, size -> spot(size, "L$floor-S${i + 1}") })

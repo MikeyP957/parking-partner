@@ -29,21 +29,37 @@ Checklist for tests to write. Tests go in `src/test/kotlin`, written in Kotlin w
 - [x] Number normalization checked directly on `number()`: `ABC-123`, `abc 123` → `ABC123` → `number is normalized`
 - [x] Vanity (`MIKEY`) and all-digit (`123456`) numbers are accepted → `number is normalized`
 
-## `findSpot`: smallest spot that fits
-- [ ] Motorcycle gets SMALL when SMALL, MEDIUM, LARGE are all free
-- [ ] Car gets MEDIUM when MEDIUM and LARGE are free
-- [ ] Car gets LARGE when no MEDIUM is free
-- [ ] Motorcycle falls back to MEDIUM, then LARGE, when smaller sizes are full
+## `findSpot`: selection rule (see `decisions.md`, ADR 0002)
+One level (`LevelTest`):
+- [x] Motorcycle gets SMALL when SMALL, MEDIUM, LARGE are all free
+- [x] Car gets MEDIUM when MEDIUM and LARGE are free (LARGE listed first, so it proves size wins over list order)
+- [x] Car gets LARGE when its MEDIUM is taken
+- [x] Truck gets LARGE when all sizes are free
+- [x] Motorcycle gets MEDIUM when no SMALL is free (single level)
+- [x] Car gets empty result on a level with only SMALL spots
+- [x] Truck gets empty result on a level with only SMALL/MEDIUM spots
+- [x] Two free SMALL spots: the lowest id wins (spots listed out of id order, so list order can't fake it)
+- [x] `allowedSizes` is respected: with only `{SMALL, MEDIUM}` allowed, a free LARGE spot is never returned
+- [ ] Lowest id with two-digit ids: `L1-S2` beats `L1-S10` (expect red: ids compare as strings)
+- [ ] Empty result when every spot on the level is occupied
+- [ ] Empty result for a level with no spots
+- [ ] `findSpot` does not change any spot's state
+
+Across levels:
+- [ ] Exact fit on level 1 beats the same exact fit on level 2
+- [ ] Look one level up: motorcycle gets SMALL on level 2 over MEDIUM on level 1
+- [ ] Only one level up: motorcycle gets MEDIUM on level 1 when level 2 has no SMALL but level 3 does
+- [ ] Car gets MEDIUM on level 3 rather than LARGE on level 1 (LARGE is the last resort)
+- [ ] Motorcycle gets LARGE only when no SMALL or MEDIUM is free anywhere
+- [ ] Car gets the lowest-level LARGE when no MEDIUM is free anywhere
+- [ ] Truck gets the lowest-level LARGE
 - [ ] Truck gets empty result when only SMALL/MEDIUM are free
 - [ ] Empty result when the lot is full
-- [ ] Empty result for a lot with no levels / a level with no spots
-- [ ] Smallest fit across levels: SMALL on level 2 beats MEDIUM on level 1 (or decide level-first and test that)
-- [ ] Tie-break between equal-size spots is deterministic (e.g. lowest level, then lowest id)
-- [ ] `findSpot` does not change any spot's state
+- [ ] Empty result for a lot with no levels
 
 ## Park and release (`ParkingLot`)
 - [ ] `park` puts the vehicle in the spot `findSpot` would pick
-- [ ] `park` when full throws (or returns empty; decide)
+- [ ] `park` when full throws (`LotFullException`, an `IllegalStateException`)
 - [ ] Parking the same vehicle twice throws
 - [ ] Park, release, park again reuses the freed spot
 - [ ] Releasing a spot not in this lot throws
