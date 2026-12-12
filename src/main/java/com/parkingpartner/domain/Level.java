@@ -1,7 +1,6 @@
 package com.parkingpartner.domain;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public record Level(int floor, List<Spot> spots) {
 
@@ -11,6 +10,14 @@ public record Level(int floor, List<Spot> spots) {
     }
 
     public Optional<Spot> findSpot(Vehicle vehicle) {
-        throw new UnsupportedOperationException("TODO");
+        return findSpot(vehicle, EnumSet.allOf(SpotSize.class));
+    }
+
+    public Optional<Spot> findSpot(Vehicle vehicle, Set<SpotSize> allowedSizes) {
+        return spots.stream().filter(spot -> vehicleCanPark(spot, vehicle, allowedSizes)).min(Comparator.comparing(Spot::getSize).thenComparing(Spot::getId));
+    }
+
+    private boolean vehicleCanPark(Spot potentialSpot, Vehicle vehicle, Set<SpotSize> allowedSizes) {
+        return potentialSpot.isAvailable() && potentialSpot.canFit(vehicle) && allowedSizes.contains(potentialSpot.getSize());
     }
 }
