@@ -44,7 +44,8 @@ In IntelliJ: open the project folder (it imports from `build.gradle.kts`), then 
 - **Step 1 in progress.** `Spot` is done: fit rules, park (`IllegalStateException` when occupied, `IllegalArgumentException` when too big; occupied is checked first), and release (throws on an empty spot), covered by `SpotTest`.
 - `LicensePlate` is done: a jurisdiction + number value object, normalized and validated on creation, covered by `LicensePlateTest`. `Vehicle` is a record of id, plate, and type.
 - `Level.findSpot` picks the smallest free spot that fits on one level (lowest id on ties), limited to the sizes it's given, covered by `LevelTest`.
-- **Still stubs:** `ParkingLot` (`findSpot`, `park`, `release`), `ParkingSession.close`, `PricingStrategy` implementations.
+- `ParkingLot.findSpot` follows [ADR 0002](docs/adr/0002-spot-selection.md): levels by floor, SMALL/MEDIUM first with a one-level lookahead, LARGE as a last resort. Covered by `ParkingLotTest`.
+- **Still stubs:** `ParkingLot.park` / `release`, `ParkingSession.close`, `PricingStrategy` implementations.
 - Test checklist and progress: [docs/test-cases.md](docs/test-cases.md).
 - `api` and `persistence` are empty. There's no web starter yet; add `spring-boot-starter-web` in step 3.
 - Open decisions: [docs/decisions.md](docs/decisions.md). Recorded decisions: [docs/adr](docs/adr/README.md).

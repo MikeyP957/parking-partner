@@ -12,3 +12,5 @@ fun spot(size: SpotSize = SpotSize.MEDIUM, id: String = "L1-S1") = Spot(id, size
 
 fun level(floor: Int, vararg sizes: SpotSize) =
     Level(floor, sizes.mapIndexed { i, size -> spot(size, "L$floor-S${i + 1}") })
+
+fun parkingLot(vararg levels: Level) = ParkingLot("lot-1", levels.toList())

@@ -45,17 +45,23 @@ One level (`LevelTest`):
 - [ ] Empty result for a level with no spots
 - [ ] `findSpot` does not change any spot's state
 
-Across levels:
-- [ ] Exact fit on level 1 beats the same exact fit on level 2
-- [ ] Look one level up: motorcycle gets SMALL on level 2 over MEDIUM on level 1
-- [ ] Only one level up: motorcycle gets MEDIUM on level 1 when level 2 has no SMALL but level 3 does
-- [ ] Car gets MEDIUM on level 3 rather than LARGE on level 1 (LARGE is the last resort)
-- [ ] Motorcycle gets LARGE only when no SMALL or MEDIUM is free anywhere
+Across levels (`ParkingLotTest`):
+- [x] Exact fit on level 1 beats the same exact fit on level 2
+- [x] Levels are searched by floor, not by the order they were passed in
+- [x] A level where nothing fits is skipped
+- [x] Lower level wins when the level above has nothing that fits
+- [x] A lot with one level finds a spot
+- [x] Look one level up: motorcycle gets SMALL on level 2 over MEDIUM on level 1
+- [x] Only one level up: motorcycle gets MEDIUM on level 1 when level 2 has no SMALL but level 3 does
+- [x] Car gets MEDIUM on level 3 rather than LARGE on level 1 (LARGE is the last resort)
+- [x] Motorcycle gets LARGE only when no SMALL or MEDIUM is free anywhere
 - [ ] Car gets the lowest-level LARGE when no MEDIUM is free anywhere
-- [ ] Truck gets the lowest-level LARGE
-- [ ] Truck gets empty result when only SMALL/MEDIUM are free
-- [ ] Empty result when the lot is full
-- [ ] Empty result for a lot with no levels
+- [x] Truck gets the lowest-level LARGE
+- [ ] Pass 2 with 10+ levels: truck gets `L2-S1` over `L10-S1` (should already pass: guards against id sorting)
+- [x] Truck gets empty result when only SMALL/MEDIUM are free
+- [x] Empty result when the lot is full
+- [x] Empty result for a lot with no levels
+- [ ] `findSpot` does not change any spot's state
 
 ## Park and release (`ParkingLot`)
 - [ ] `park` puts the vehicle in the spot `findSpot` would pick
